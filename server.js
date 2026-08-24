@@ -739,6 +739,10 @@ app.post("/v1/chat/completions", async (req, reply) => {
     reply.raw.end();
   } catch (err) {
     console.error(err);
+    if (reply.sent || reply.raw.headersSent) {
+      try { reply.raw.end(); } catch {}
+      return;
+    }
     reply.code(500).send({ error: err.message });
   }
 });
